@@ -1,12 +1,25 @@
 const express = require("express");
+const pool = require("./config/db");
 
 const app = express();
 const port = process.env.PORT || 5000;
 
 app.get("/api/health", (req, res) => {
-  res.json({ status: "ok" });
+    res.json({ status: "ok" });
 });
 
+const testConnection = async () => {
+    try {
+        const result = await pool.query("SELECT NOW()");
+        console.log("Database connected successfully");
+        console.log(result.rows[0]);
+    } catch (error) {
+        console.error("Database connection failed:", error.message);
+    }
+};
+
+testConnection();
+
 app.listen(port, () => {
-  console.log(`Server running on port ${port}`);
+    console.log(`Server running on port ${port}`);
 });
