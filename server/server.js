@@ -1,6 +1,7 @@
 import express from "express";
 import pool from "./config/db.js";
 import authRoutes from "./routes/authRoutes.js";
+import readingRoutes from "./routes/readingRoutes.js";
 
 const app = express();
 
@@ -9,10 +10,13 @@ app.use(express.json());
 const port = process.env.PORT || 5000;
 
 app.use("/api/auth", authRoutes);
+app.use("/api/readings", readingRoutes);
 
 app.get("/api/health", (req, res) => {
     res.json({ status: "ok" });
 });
+
+
 
 const testConnection = async () => {
     try {
