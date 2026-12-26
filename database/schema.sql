@@ -39,3 +39,7 @@ FROM information_schema.tables
 WHERE table_schema = 'sweety'
   AND table_name IN ('users', 'glucose_readings')
 ORDER BY table_name;
+
+ALTER TABLE sweety.users ENABLE ROW LEVEL SECURITY;
+
+ALTER TABLE sweety.glucose_readings ENABLE ROW LEVEL SECURITY;
