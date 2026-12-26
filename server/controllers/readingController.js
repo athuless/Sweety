@@ -1,5 +1,14 @@
 import pool from "../config/db.js";
 
+// Allowed time slots
+const slots = [
+  "morning_fasting",
+  "after_breakfast",
+  "after_lunch",
+  "after_dinner"
+];
+
+// Get all readings of the logged-in user
 export async function getReadings(req, res) {
   try {
     const result = await pool.query(
@@ -13,7 +22,7 @@ export async function getReadings(req, res) {
       [req.userId]
     );
 
-    return res.json({
+    return res.status(200).json({
       readings: result.rows
     });
 
@@ -26,14 +35,8 @@ export async function getReadings(req, res) {
   }
 }
 
-const slots = [
-  "morning_fasting",
-  "after_breakfast",
-  "after_lunch",
-  "after_dinner"
-];
-
-export async function addReading(req, res) {
+// Validation middleware for creating and updating readings
+export function validateReading(req, res, next) {
   const { readingDate, timeSlot, glucoseMgDl } = req.body || {};
 
   // Check whether glucose value is provided
@@ -85,8 +88,15 @@ export async function addReading(req, res) {
     });
   }
 
+  // Pass control to the next function
+  next();
+}
+
+// Add a new glucose reading
+export async function addReading(req, res) {
+  const { readingDate, timeSlot, glucoseMgDl } = req.body;
+
   try {
-    // Insert glucose reading
     const result = await pool.query(
       `INSERT INTO sweety.glucose_readings
        (user_id, reading_date, time_slot, glucose_mg_dl)
@@ -113,7 +123,9 @@ export async function addReading(req, res) {
         ? "You can add only 4 readings per day."
         : "You already have a reading for this slot and date.";
 
-      return res.status(409).json({ message });
+      return res.status(409).json({
+        message
+      });
     }
 
     return res.status(201).json({
@@ -125,6 +137,63 @@ export async function addReading(req, res) {
 
     return res.status(500).json({
       message: "Could not save reading."
+    });
+  }
+}
+
+// Update an existing glucose reading
+export async function updateReading(req, res) {
+  const { id } = req.params;
+
+  const { readingDate, timeSlot, glucoseMgDl } = req.body;
+
+  // Validate reading ID
+  if (!/^[1-9]\d*$/.test(id) || Number(id) > 2147483647) {
+    return res.status(400).json({
+      message: "Invalid reading ID."
+    });
+  }
+
+  try {
+    const result = await pool.query(
+      `UPDATE sweety.glucose_readings
+       SET reading_date = $1,
+           time_slot = $2,
+           glucose_mg_dl = $3
+       WHERE id = $4 AND user_id = $5
+       RETURNING id,
+         TO_CHAR(reading_date, 'YYYY-MM-DD') AS "readingDate",
+         time_slot AS "timeSlot",
+         glucose_mg_dl AS "glucoseMgDl"`,
+      [readingDate, timeSlot, glucoseMgDl, id, req.userId]
+    );
+
+    // Reading does not exist or belongs to another user
+    if (result.rowCount === 0) {
+      return res.status(404).json({
+        message: "Reading not found."
+      });
+    }
+
+    return res.status(200).json({
+      reading: result.rows[0]
+    });
+
+  } catch (error) {
+    // Prevent duplicate readings while updating
+    if (
+      error.code === "23505" &&
+      error.constraint === "one_reading_per_slot"
+    ) {
+      return res.status(409).json({
+        message: "You already have a reading for this slot and date."
+      });
+    }
+
+    console.error("Updating reading failed", error.code);
+
+    return res.status(500).json({
+      message: "Could not update reading."
     });
   }
 }
