@@ -4,10 +4,11 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "start": "node server.js",
-    "dev": "node --watch server.js",
-    "test": "node --test"
-  },
+  "start": "node server.js",
+  "dev": "node --watch server.js",
+  "test": "node --test",
+  "seed": "node seed.js"
+},
   "keywords": [],
   "author": "",
   "license": "ISC",
