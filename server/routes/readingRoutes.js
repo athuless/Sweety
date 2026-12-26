@@ -5,21 +5,20 @@ import {
   getReadings,
   addReading,
   updateReading,
+  deleteReading,
   validateReading
 } from "../controllers/readingController.js";
 
 const router = express.Router();
 
-// Protect all reading routes
 router.use(requireAuth);
 
-// Get readings
 router.get("/", getReadings);
 
-// Add reading
 router.post("/", validateReading, addReading);
 
-// Update reading
 router.put("/:id", validateReading, updateReading);
+
+router.delete("/:id", deleteReading);
 
 export default router;

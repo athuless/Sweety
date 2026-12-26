@@ -197,3 +197,41 @@ export async function updateReading(req, res) {
     });
   }
 }
+
+// Delete a glucose reading
+export async function deleteReading(req, res) {
+  const { id } = req.params;
+
+  // Validate reading ID
+  if (!/^[1-9]\d*$/.test(id) || Number(id) > 2147483647) {
+    return res.status(400).json({
+      message: "Invalid reading ID."
+    });
+  }
+
+  try {
+    const result = await pool.query(
+      `DELETE FROM sweety.glucose_readings
+       WHERE id = $1 AND user_id = $2`,
+      [id, req.userId]
+    );
+
+    // Check whether a reading was deleted
+    if (result.rowCount === 0) {
+      return res.status(404).json({
+        message: "Reading not found."
+      });
+    }
+
+    return res.status(200).json({
+      message: "Reading deleted successfully."
+    });
+
+  } catch (error) {
+    console.error("Deleting reading failed", error.code);
+
+    return res.status(500).json({
+      message: "Could not delete reading."
+    });
+  }
+}
