@@ -1,19 +1,19 @@
-const fs = require("fs");
-const path = require("path");
+import "dotenv/config";
+import { readFileSync } from "node:fs";
+import pg from "pg";
 
-const { Pool } = require("pg");
-require("dotenv").config();
+const { Pool } = pg;
 
 const pool = new Pool({
-  host: process.env.PGHOST,
-  port: process.env.PGPORT,
-  database: process.env.PGDATABASE,
-  user: process.env.PGUSER,
-  password: process.env.PGPASSWORD,
-  ssl: {
-    rejectUnauthorized: true,
-    ca: fs.readFileSync(path.join(__dirname, "supabase.crt")),
-  },
+    host: process.env.PGHOST,
+    port: process.env.PGPORT,
+    database: process.env.PGDATABASE,
+    user: process.env.PGUSER,
+    password: process.env.PGPASSWORD,
+    ssl: {
+        rejectUnauthorized: true,
+        ca: readFileSync(new URL("./supabase.crt", import.meta.url))
+    }
 });
 
-module.exports = pool;
+export default pool;
