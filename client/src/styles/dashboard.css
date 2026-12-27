@@ -269,3 +269,81 @@
 .dashboard .edit-button:hover {
   background: #c5eee4;
 }
+
+/* Delete button */
+
+.dashboard .delete-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #fff0f0;
+  color: #dc2626;
+  border: none;
+  border-radius: 9px;
+  padding: 9px;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.dashboard .delete-button:hover {
+  background: #fecaca;
+}
+
+/* Delete confirmation modal */
+
+.delete-modal {
+  text-align: center;
+}
+
+.delete-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 60px;
+  height: 60px;
+  margin: 0 auto 20px;
+  border-radius: 50%;
+  background: #fee2e2;
+  color: #dc2626;
+}
+
+.delete-modal h2 {
+  margin-bottom: 12px;
+}
+
+.delete-modal p {
+  line-height: 1.6;
+}
+
+/* Reading details */
+
+.delete-details {
+  background: #f5f8f7;
+  border-radius: 12px;
+  padding: 18px;
+  margin: 22px 0;
+}
+
+.delete-details strong {
+  display: block;
+  margin-top: 8px;
+  font-size: 24px;
+  color: #173d38;
+}
+
+/* Confirmation buttons */
+
+.delete-modal .modal-actions {
+  justify-content: center;
+  margin-top: 22px;
+}
+
+.dashboard .confirm-delete {
+  background: #dc2626;
+  color: white;
+  border: none;
+}
+
+.dashboard .confirm-delete:hover {
+  background: #b91c1c;
+}

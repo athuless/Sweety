@@ -1,9 +1,10 @@
 import { useEffect, useState } from "react";
-import { Droplet, Pencil } from "lucide-react";
+import { Droplet, Pencil, Trash2 } from "lucide-react";
 
 import api from "../services/api.js";
 import StatCard from "../components/StatCard.jsx";
 import ReadingModal from "../components/ReadingModal.jsx";
+import DeleteModal from "../components/DeleteModal.jsx";
 
 import "../styles/dashboard.css";
 
@@ -27,6 +28,7 @@ export default function Dashboard({ user, onLogout }) {
   const [error, setError] = useState("");
   const [retry, setRetry] = useState(0);
   const [selectedSlot, setSelectedSlot] = useState(null);
+  const [readingToDelete, setReadingToDelete] = useState(null);
 
   // Fetch daily report whenever the date or retry changes
   useEffect(() => {
@@ -63,14 +65,23 @@ export default function Dashboard({ user, onLogout }) {
     if (!next || next > today || next === date) return;
 
     setSelectedSlot(null);
+    setReadingToDelete(null);
     setError("");
     setReport(null);
     setDate(next);
   }
 
-  // Refresh dashboard after saving a reading
+  // Refresh dashboard after adding or editing a reading
   function handleReadingSaved() {
     setSelectedSlot(null);
+    setReport(null);
+    setError("");
+    setRetry((n) => n + 1);
+  }
+
+  // Refresh dashboard after deleting a reading
+  function handleReadingDeleted() {
+    setReadingToDelete(null);
     setReport(null);
     setError("");
     setRetry((n) => n + 1);
@@ -86,7 +97,9 @@ export default function Dashboard({ user, onLogout }) {
           Sweety
         </strong>
 
-        <button onClick={onLogout}>Sign out</button>
+        <button onClick={onLogout}>
+          Sign out
+        </button>
       </header>
 
       {/* Welcome section */}
@@ -128,13 +141,26 @@ export default function Dashboard({ user, onLogout }) {
           {/* Statistics cards */}
 
           <section className="stats">
-            <StatCard label="Average" value={report.average?.toFixed(1)} />
+            <StatCard
+              label="Average"
+              value={report.average?.toFixed(1)}
+            />
 
-            <StatCard label="Highest" value={report.highest} />
+            <StatCard
+              label="Highest"
+              value={report.highest}
+            />
 
-            <StatCard label="Lowest" value={report.lowest} />
+            <StatCard
+              label="Lowest"
+              value={report.lowest}
+            />
 
-            <StatCard label="Readings" value={report.count} unit="/ 4" />
+            <StatCard
+              label="Readings"
+              value={report.count}
+              unit="/ 4"
+            />
           </section>
 
           {/* Daily glucose readings */}
@@ -142,10 +168,14 @@ export default function Dashboard({ user, onLogout }) {
           <section className="log">
             <h2>Glucose readings</h2>
 
-            {report.count === 0 && <p>No readings recorded for this date.</p>}
+            {report.count === 0 && (
+              <p>No readings recorded for this date.</p>
+            )}
 
             {Object.entries(slots).map(([key, label]) => {
-              const reading = report.readings.find((r) => r.timeSlot === key);
+              const reading = report.readings.find(
+                (r) => r.timeSlot === key
+              );
 
               return (
                 <div key={key} className="slot">
@@ -153,7 +183,13 @@ export default function Dashboard({ user, onLogout }) {
 
                   {reading ? (
                     <div className="reading-actions">
-                      <strong>{reading.glucoseMgDl} mg/dL</strong>
+                      {/* Glucose value */}
+
+                      <strong>
+                        {reading.glucoseMgDl} mg/dL
+                      </strong>
+
+                      {/* Edit button */}
 
                       <button
                         type="button"
@@ -163,6 +199,20 @@ export default function Dashboard({ user, onLogout }) {
                         onClick={() => setSelectedSlot(key)}
                       >
                         <Pencil size={17} />
+                      </button>
+
+                      {/* Delete button */}
+
+                      <button
+                        type="button"
+                        className="delete-button"
+                        aria-label={`Delete ${label} reading`}
+                        title="Delete reading"
+                        onClick={() =>
+                          setReadingToDelete(reading)
+                        }
+                      >
+                        <Trash2 size={17} />
                       </button>
                     </div>
                   ) : (
@@ -182,8 +232,6 @@ export default function Dashboard({ user, onLogout }) {
         </>
       )}
 
-      {/* Add reading modal */}
-
       {/* Add and edit reading modal */}
 
       {selectedSlot && report && (
@@ -192,9 +240,24 @@ export default function Dashboard({ user, onLogout }) {
           date={date}
           timeSlot={selectedSlot}
           label={slots[selectedSlot]}
-          reading={report.readings.find((r) => r.timeSlot === selectedSlot)}
+          reading={report.readings.find(
+            (r) => r.timeSlot === selectedSlot
+          )}
           onClose={() => setSelectedSlot(null)}
           onSaved={handleReadingSaved}
+          onLogout={onLogout}
+        />
+      )}
+
+      {/* Delete confirmation modal */}
+
+      {readingToDelete && (
+        <DeleteModal
+          reading={readingToDelete}
+          date={date}
+          label={slots[readingToDelete.timeSlot]}
+          onClose={() => setReadingToDelete(null)}
+          onDeleted={handleReadingDeleted}
           onLogout={onLogout}
         />
       )}
