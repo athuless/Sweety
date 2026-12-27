@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import api from "./services/api.js";
 
@@ -15,20 +15,99 @@ export default function App() {
   // Navigation state
   const [activePage, setActivePage] = useState("dashboard");
 
-  // Handle login
-  function login({ token, user }) {
-    api.defaults.headers.common.Authorization = `Bearer ${token}`;
+  // Session status
+  const [status, setStatus] = useState("checking");
 
+  // Restore session when the application loads
+  useEffect(() => {
+    if (status !== "checking") return;
+
+    const controller = new AbortController();
+    const { signal } = controller;
+
+    api
+      .get("/auth/me", { signal })
+      .then(({ data }) => {
+        if (signal.aborted) return;
+
+        setUser(data.user);
+        setStatus("ready");
+      })
+      .catch((err) => {
+        if (signal.aborted) return;
+
+        setUser(null);
+
+        if (err.response?.status === 401) {
+          setStatus("ready");
+        } else {
+          setStatus("error");
+        }
+      });
+
+    return () => controller.abort();
+  }, [status]);
+
+  // Handle successful login
+  function login({ user }) {
     setUser(user);
     setActivePage("dashboard");
   }
 
-  // Handle logout
-  function logout() {
-    delete api.defaults.headers.common.Authorization;
-
+  // Clear frontend session
+  function endSession() {
     setUser(null);
     setActivePage("dashboard");
+    setStatus("ready");
+  }
+
+  // Logout and remove authentication cookie
+  async function logout() {
+    setStatus("signingOut");
+
+    try {
+      await api.post("/auth/logout");
+
+      endSession();
+    } catch {
+      setStatus("logoutError");
+    }
+  }
+
+  // Checking existing session
+  if (status === "checking") {
+    return <p>Checking session...</p>;
+  }
+
+  // Logout loading state
+  if (status === "signingOut") {
+    return <p>Signing out...</p>;
+  }
+
+  // Handle connection failure
+  if (status === "error") {
+    return (
+      <div className="card">
+        <p>Could not check your session.</p>
+
+        <button onClick={() => setStatus("checking")}>
+          Retry
+        </button>
+      </div>
+    );
+  }
+
+  // Handle logout failure
+  if (status === "logoutError") {
+    return (
+      <div className="card">
+        <p>Could not sign out. Please try again.</p>
+
+        <button onClick={logout}>
+          Retry sign out
+        </button>
+      </div>
+    );
   }
 
   // Show authentication page
@@ -36,6 +115,7 @@ export default function App() {
     return <AuthPage onLogin={login} />;
   }
 
+  // Authenticated application
   return (
     <div className="app-shell">
       <Sidebar
@@ -51,20 +131,20 @@ export default function App() {
         {activePage === "dashboard" && (
           <Dashboard
             user={user}
-            onLogout={logout}
+            onLogout={endSession}
           />
         )}
 
         {/* Readings page */}
 
         {activePage === "readings" && (
-          <Readings onLogout={logout} />
+          <Readings onLogout={endSession} />
         )}
 
         {/* Reports page */}
 
         {activePage === "reports" && (
-          <Reports onLogout={logout} />
+          <Reports onLogout={endSession} />
         )}
       </div>
     </div>

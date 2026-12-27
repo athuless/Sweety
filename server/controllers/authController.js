@@ -118,10 +118,18 @@ async function login(req, res) {
       algorithm: "HS256",
       expiresIn: process.env.JWT_EXPIRES_IN || "1h",
     });
+    // Store JWT in an HTTP-only cookie
+    res.cookie("token", token, {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === "production",
+      sameSite: "strict",
+      path: "/api",
+      maxAge: 60 * 60 * 1000,
+    });
 
     // Return token and user details
+    // Return user details
     return res.status(200).json({
-      token,
       user: {
         id: user.id,
         name: user.name,
@@ -137,5 +145,18 @@ async function login(req, res) {
   }
 }
 
-export { register, login };
+// Logout user
+function logout(req, res) {
+  res.clearCookie("token", {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === "production",
+    sameSite: "strict",
+    path: "/api",
+  });
 
+  return res.status(200).json({
+    message: "Logged out successfully.",
+  });
+}
+
+export { register, login, logout };

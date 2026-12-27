@@ -1,38 +1,50 @@
 import jwt from "jsonwebtoken";
 
 export default function requireAuth(req, res, next) {
-  const header = req.get("Authorization") || "";
+  // Read authorization header
+  const header = req.get("Authorization");
 
-  const match = header.match(/^Bearer +(\S+)$/i);
+  // Extract Bearer token or use cookie
+  const token = header
+    ? header.match(/^Bearer +(\S+)$/i)?.[1]
+    : req.cookies?.token;
 
-  if (!match) {
+  // Check whether token exists
+  if (!token) {
     return res.status(401).json({
-      message: "Bearer token required."
+      message: "Authentication required.",
     });
   }
 
   try {
+    // Verify JWT
     const payload = jwt.verify(
-      match[1],
+      token,
       process.env.JWT_SECRET,
       {
-        algorithms: ["HS256"]
+        algorithms: ["HS256"],
       }
     );
 
     const id = Number(payload.sub);
 
-    if (!Number.isSafeInteger(id) || id < 1 || !payload.exp) {
+    // Validate user ID and token expiry
+    if (
+      !Number.isSafeInteger(id) ||
+      id < 1 ||
+      !payload.exp
+    ) {
       return res.status(401).json({
-        message: "Invalid token."
+        message: "Invalid token.",
       });
     }
 
+    // Attach authenticated user ID
     req.userId = id;
 
   } catch {
     return res.status(401).json({
-      message: "Invalid or expired token."
+      message: "Invalid or expired token.",
     });
   }
 
