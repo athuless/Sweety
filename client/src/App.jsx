@@ -1,6 +1,8 @@
 import { useState } from "react";
-import api from "./services/api";
+
+import api from "./services/api.js";
 import AuthPage from "./pages/AuthPages.jsx";
+import Dashboard from "./pages/Dashboard.jsx";
 
 export default function App() {
   const [user, setUser] = useState(null);
@@ -22,14 +24,9 @@ export default function App() {
   }
 
   return (
-    <main className="card">
-      <h1>Welcome, {user.name}</h1>
-
-      <p>Signed in as {user.email}</p>
-
-      <button onClick={logout}>
-        Sign out
-      </button>
-    </main>
+    <Dashboard
+      user={user}
+      onLogout={logout}
+    />
   );
 }

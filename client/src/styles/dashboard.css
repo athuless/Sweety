@@ -1,0 +1,130 @@
+#root:has(.dashboard) {
+  display: block;
+  padding: clamp(16px, 4vw, 48px);
+}
+
+.dashboard {
+  max-width: 1040px;
+  margin: auto;
+}
+
+/* Header */
+
+.dashboard header,
+.heading,
+.slot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #087f70;
+  font-size: 25px;
+}
+
+/* Buttons and date picker */
+
+.dashboard button,
+.dashboard input {
+  font: inherit;
+  color: #125c53;
+  background: white;
+  padding: 10px 15px;
+  border: 1px solid #c5dfda;
+  border-radius: 12px;
+  cursor: pointer;
+}
+
+.dashboard button:hover {
+  background: #def6f0;
+}
+
+/* Dashboard title */
+
+.heading {
+  margin: 44px 0 24px;
+}
+
+.dashboard h1 {
+  letter-spacing: -1px;
+  font-size: clamp(28px, 4vw, 38px);
+}
+
+.dashboard p,
+.dashboard small {
+  color: #526e6b;
+}
+
+/* Statistics cards */
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+}
+
+.stat,
+.log {
+  padding: clamp(16px, 3vw, 26px);
+  background: white;
+  border-radius: 18px;
+  box-shadow: 0 6px 22px #134e470a;
+}
+
+.stat strong {
+  font-size: clamp(24px, 4vw, 34px);
+}
+
+.stat div {
+  margin-top: 12px;
+}
+
+/* Highlight average card */
+
+.stat:first-child {
+  background: #086e63;
+  color: white;
+}
+
+.stat:first-child small {
+  color: #d0f5ec;
+}
+
+/* Reading history */
+
+.log {
+  margin-top: 24px;
+}
+
+.log h2 {
+  font-size: 20px;
+  margin-bottom: 16px;
+}
+
+.slot {
+  padding: 18px 0;
+  border-top: 1px solid #e4efec;
+}
+
+.slot strong {
+  color: #087368;
+}
+
+/* Mobile responsiveness */
+
+@media (max-width: 740px) {
+  .stats {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+  }
+
+  .heading {
+    margin-top: 28px;
+  }
+}
