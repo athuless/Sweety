@@ -347,3 +347,27 @@
 .dashboard .confirm-delete:hover {
   background: #b91c1c;
 }
+
+/* Glucose trend chart */
+
+.chart-card {
+  min-width: 0;
+  margin-top: 24px;
+  padding: clamp(16px, 3vw, 26px);
+  background: white;
+  border-radius: 18px;
+  box-shadow: 0 6px 22px #134e470a;
+}
+
+.chart-heading {
+  margin-bottom: 20px;
+}
+
+.chart-heading h2 {
+  font-size: 20px;
+  margin-bottom: 4px;
+}
+
+.chart-heading p {
+  font-size: 14px;
+}
