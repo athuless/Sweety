@@ -6,6 +6,7 @@ import AuthPage from "./pages/AuthPages.jsx";
 import Dashboard from "./pages/Dashboard.jsx";
 import Sidebar from "./components/Sidebar.jsx";
 import Readings from "./pages/Readings.jsx";
+import Reports from "./pages/Reports.jsx";
 
 export default function App() {
   // Authentication state
@@ -35,7 +36,6 @@ export default function App() {
     return <AuthPage onLogin={login} />;
   }
 
-  // Authenticated application layout
   return (
     <div className="app-shell">
       <Sidebar
@@ -49,20 +49,22 @@ export default function App() {
         {/* Dashboard */}
 
         {activePage === "dashboard" && (
-          <Dashboard user={user} onLogout={logout} />
+          <Dashboard
+            user={user}
+            onLogout={logout}
+          />
         )}
 
         {/* Readings page */}
 
-        {activePage === "readings" && <Readings onLogout={logout} />}
+        {activePage === "readings" && (
+          <Readings onLogout={logout} />
+        )}
 
         {/* Reports page */}
 
         {activePage === "reports" && (
-          <main>
-            <h1>Reports</h1>
-            <p>This page is coming soon.</p>
-          </main>
+          <Reports onLogout={logout} />
         )}
       </div>
     </div>
