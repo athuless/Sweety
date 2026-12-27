@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Droplet } from "lucide-react";
+import { Droplet, Pencil } from "lucide-react";
 
 import api from "../services/api.js";
 import StatCard from "../components/StatCard.jsx";
@@ -86,9 +86,7 @@ export default function Dashboard({ user, onLogout }) {
           Sweety
         </strong>
 
-        <button onClick={onLogout}>
-          Sign out
-        </button>
+        <button onClick={onLogout}>Sign out</button>
       </header>
 
       {/* Welcome section */}
@@ -130,26 +128,13 @@ export default function Dashboard({ user, onLogout }) {
           {/* Statistics cards */}
 
           <section className="stats">
-            <StatCard
-              label="Average"
-              value={report.average?.toFixed(1)}
-            />
+            <StatCard label="Average" value={report.average?.toFixed(1)} />
 
-            <StatCard
-              label="Highest"
-              value={report.highest}
-            />
+            <StatCard label="Highest" value={report.highest} />
 
-            <StatCard
-              label="Lowest"
-              value={report.lowest}
-            />
+            <StatCard label="Lowest" value={report.lowest} />
 
-            <StatCard
-              label="Readings"
-              value={report.count}
-              unit="/ 4"
-            />
+            <StatCard label="Readings" value={report.count} unit="/ 4" />
           </section>
 
           {/* Daily glucose readings */}
@@ -157,23 +142,29 @@ export default function Dashboard({ user, onLogout }) {
           <section className="log">
             <h2>Glucose readings</h2>
 
-            {report.count === 0 && (
-              <p>No readings recorded for this date.</p>
-            )}
+            {report.count === 0 && <p>No readings recorded for this date.</p>}
 
             {Object.entries(slots).map(([key, label]) => {
-              const reading = report.readings.find(
-                (r) => r.timeSlot === key
-              );
+              const reading = report.readings.find((r) => r.timeSlot === key);
 
               return (
                 <div key={key} className="slot">
                   <span>{label}</span>
 
                   {reading ? (
-                    <strong>
-                      {reading.glucoseMgDl} mg/dL
-                    </strong>
+                    <div className="reading-actions">
+                      <strong>{reading.glucoseMgDl} mg/dL</strong>
+
+                      <button
+                        type="button"
+                        className="edit-button"
+                        aria-label={`Edit ${label} reading`}
+                        title="Edit reading"
+                        onClick={() => setSelectedSlot(key)}
+                      >
+                        <Pencil size={17} />
+                      </button>
+                    </div>
                   ) : (
                     <button
                       type="button"
@@ -193,11 +184,15 @@ export default function Dashboard({ user, onLogout }) {
 
       {/* Add reading modal */}
 
-      {selectedSlot && (
+      {/* Add and edit reading modal */}
+
+      {selectedSlot && report && (
         <ReadingModal
+          key={selectedSlot}
           date={date}
           timeSlot={selectedSlot}
           label={slots[selectedSlot]}
+          reading={report.readings.find((r) => r.timeSlot === selectedSlot)}
           onClose={() => setSelectedSlot(null)}
           onSaved={handleReadingSaved}
           onLogout={onLogout}

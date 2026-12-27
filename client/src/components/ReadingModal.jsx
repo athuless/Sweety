@@ -5,11 +5,18 @@ export default function ReadingModal({
   date,
   timeSlot,
   label,
+  reading,
   onClose,
   onSaved,
-  onLogout
+  onLogout,
 }) {
-  const [glucose, setGlucose] = useState("");
+  const isEditing = Boolean(reading);
+
+  // Prefill glucose value when editing
+  const [glucose, setGlucose] = useState(
+    reading ? String(reading.glucoseMgDl) : ""
+  );
+
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
@@ -40,12 +47,18 @@ export default function ReadingModal({
     try {
       setLoading(true);
 
-      // Save reading to the database
-      await api.post("/readings", {
+      const payload = {
         readingDate: date,
         timeSlot,
-        glucoseMgDl: value
-      });
+        glucoseMgDl: value,
+      };
+
+      // Update existing reading or create a new one
+      if (isEditing) {
+        await api.put(`/readings/${reading.id}`, payload);
+      } else {
+        await api.post("/readings", payload);
+      }
 
       onSaved();
 
@@ -72,7 +85,9 @@ export default function ReadingModal({
         aria-modal="true"
         aria-labelledby="modal-title"
       >
-        <h2 id="modal-title">Add reading</h2>
+        <h2 id="modal-title">
+          {isEditing ? "Edit reading" : "Add reading"}
+        </h2>
 
         <p>{label}</p>
         <p>{date}</p>
@@ -87,12 +102,15 @@ export default function ReadingModal({
             type="number"
             placeholder="Enter glucose value"
             value={glucose}
-            onChange={(event) => setGlucose(event.target.value)}
+            onChange={(event) =>
+              setGlucose(event.target.value)
+            }
             min="40"
             max="600"
             step="1"
             required
             autoFocus
+            disabled={loading}
           />
 
           {error && (
@@ -115,7 +133,11 @@ export default function ReadingModal({
               className="save-button"
               disabled={loading}
             >
-              {loading ? "Saving..." : "Save reading"}
+              {loading
+                ? "Saving..."
+                : isEditing
+                  ? "Update reading"
+                  : "Save reading"}
             </button>
           </div>
         </form>

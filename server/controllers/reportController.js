@@ -18,8 +18,9 @@ export async function getDailyReport(req, res) {
   try {
     // Fetch readings for the selected date
     const result = await pool.query(
-      `SELECT time_slot AS "timeSlot",
-              glucose_mg_dl AS "glucoseMgDl"
+      `SELECT id,
+        time_slot AS "timeSlot",
+        glucose_mg_dl AS "glucoseMgDl"
        FROM sweety.glucose_readings
        WHERE user_id = $1 AND reading_date = $2
        ORDER BY CASE time_slot

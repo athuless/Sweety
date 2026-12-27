@@ -245,3 +245,27 @@
     width: 100%;
   }
 }
+
+/* Reading action buttons */
+
+.reading-actions {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.dashboard .edit-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #e6f5f2;
+  color: #087f70;
+  border: none;
+  border-radius: 9px;
+  padding: 9px;
+  cursor: pointer;
+}
+
+.dashboard .edit-button:hover {
+  background: #c5eee4;
+}
