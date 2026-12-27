@@ -3,35 +3,40 @@ import { Droplet } from "lucide-react";
 
 import api from "../services/api.js";
 import StatCard from "../components/StatCard.jsx";
+import ReadingModal from "../components/ReadingModal.jsx";
 
 import "../styles/dashboard.css";
 
+// Available reading time slots
 const slots = {
   morning_fasting: "Morning (fasting)",
   after_breakfast: "After breakfast",
   after_lunch: "After lunch",
-  after_dinner: "After dinner"
+  after_dinner: "After dinner",
 };
 
 export default function Dashboard({ user, onLogout }) {
-
+  // Get today's date in Indian time
   const today = new Date().toLocaleDateString("sv-SE", {
-    timeZone: "Asia/Kolkata"
+    timeZone: "Asia/Kolkata",
   });
 
+  // Dashboard states
   const [date, setDate] = useState(today);
   const [report, setReport] = useState(null);
   const [error, setError] = useState("");
   const [retry, setRetry] = useState(0);
+  const [selectedSlot, setSelectedSlot] = useState(null);
 
-  // Fetch daily report whenever the selected date changes
+  // Fetch daily report whenever the date or retry changes
   useEffect(() => {
     const controller = new AbortController();
 
-    api.get("/reports/daily", {
-      params: { date },
-      signal: controller.signal
-    })
+    api
+      .get("/reports/daily", {
+        params: { date },
+        signal: controller.signal,
+      })
       .then(({ data }) => {
         if (!controller.signal.aborted) {
           setReport(data);
@@ -40,6 +45,7 @@ export default function Dashboard({ user, onLogout }) {
       .catch((err) => {
         if (controller.signal.aborted) return;
 
+        // Handle expired token
         if (err.response?.status === 401) {
           return onLogout();
         }
@@ -48,7 +54,6 @@ export default function Dashboard({ user, onLogout }) {
       });
 
     return () => controller.abort();
-
   }, [date, retry, onLogout]);
 
   // Handle date selection
@@ -57,14 +62,22 @@ export default function Dashboard({ user, onLogout }) {
 
     if (!next || next > today || next === date) return;
 
+    setSelectedSlot(null);
     setError("");
     setReport(null);
     setDate(next);
   }
 
+  // Refresh dashboard after saving a reading
+  function handleReadingSaved() {
+    setSelectedSlot(null);
+    setReport(null);
+    setError("");
+    setRetry((n) => n + 1);
+  }
+
   return (
     <main className="dashboard">
-
       {/* Header */}
 
       <header>
@@ -104,24 +117,19 @@ export default function Dashboard({ user, onLogout }) {
           <button
             onClick={() => {
               setError("");
-              setRetry(n => n + 1);
+              setRetry((n) => n + 1);
             }}
           >
             Retry
           </button>
         </div>
-
       ) : !report ? (
-
         <p role="status">Loading readings...</p>
-
       ) : (
-
         <>
           {/* Statistics cards */}
 
           <section className="stats">
-
             <StatCard
               label="Average"
               value={report.average?.toFixed(1)}
@@ -142,13 +150,11 @@ export default function Dashboard({ user, onLogout }) {
               value={report.count}
               unit="/ 4"
             />
-
           </section>
 
           {/* Daily glucose readings */}
 
           <section className="log">
-
             <h2>Glucose readings</h2>
 
             {report.count === 0 && (
@@ -156,14 +162,12 @@ export default function Dashboard({ user, onLogout }) {
             )}
 
             {Object.entries(slots).map(([key, label]) => {
-
               const reading = report.readings.find(
-                r => r.timeSlot === key
+                (r) => r.timeSlot === key
               );
 
               return (
                 <div key={key} className="slot">
-
                   <span>{label}</span>
 
                   {reading ? (
@@ -171,15 +175,33 @@ export default function Dashboard({ user, onLogout }) {
                       {reading.glucoseMgDl} mg/dL
                     </strong>
                   ) : (
-                    <small>Not recorded</small>
+                    <button
+                      type="button"
+                      className="add-reading"
+                      aria-label={`Add reading for ${label}`}
+                      onClick={() => setSelectedSlot(key)}
+                    >
+                      + Add
+                    </button>
                   )}
-
                 </div>
               );
             })}
-
           </section>
         </>
+      )}
+
+      {/* Add reading modal */}
+
+      {selectedSlot && (
+        <ReadingModal
+          date={date}
+          timeSlot={selectedSlot}
+          label={slots[selectedSlot]}
+          onClose={() => setSelectedSlot(null)}
+          onSaved={handleReadingSaved}
+          onLogout={onLogout}
+        />
       )}
     </main>
   );
