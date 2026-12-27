@@ -19,9 +19,11 @@ const slots = {
 
 export default function Dashboard({ user, onLogout }) {
   // Get today's date in Indian time
-  const today = new Date().toLocaleDateString("sv-SE", {
-    timeZone: "Asia/Kolkata",
-  });
+  const [today] = useState(() =>
+    new Date().toLocaleDateString("sv-SE", {
+      timeZone: "Asia/Kolkata",
+    }),
+  );
 
   // Dashboard states
   const [date, setDate] = useState(today);
@@ -91,8 +93,6 @@ export default function Dashboard({ user, onLogout }) {
   return (
     <main className="dashboard">
       {/* Header */}
-
-      
 
       {/* Welcome section */}
 

@@ -22,9 +22,11 @@ const reportTypes = [
 ];
 
 export default function Reports({ onLogout }) {
-  const today = new Date().toLocaleDateString("sv-SE", {
+  const [today] = useState(() =>
+  new Date().toLocaleDateString("sv-SE", {
     timeZone: "Asia/Kolkata",
-  });
+  })
+);
 
   // Report states
   const [date, setDate] = useState(today);
