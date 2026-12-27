@@ -5,6 +5,7 @@ import api from "./services/api.js";
 import AuthPage from "./pages/AuthPages.jsx";
 import Dashboard from "./pages/Dashboard.jsx";
 import Sidebar from "./components/Sidebar.jsx";
+import Readings from "./pages/Readings.jsx";
 
 export default function App() {
   // Authentication state
@@ -48,20 +49,12 @@ export default function App() {
         {/* Dashboard */}
 
         {activePage === "dashboard" && (
-          <Dashboard
-            user={user}
-            onLogout={logout}
-          />
+          <Dashboard user={user} onLogout={logout} />
         )}
 
         {/* Readings page */}
 
-        {activePage === "readings" && (
-          <main>
-            <h1>Readings</h1>
-            <p>This page is coming soon.</p>
-          </main>
-        )}
+        {activePage === "readings" && <Readings onLogout={logout} />}
 
         {/* Reports page */}
 

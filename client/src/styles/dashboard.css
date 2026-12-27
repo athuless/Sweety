@@ -367,3 +367,142 @@
 .chart-heading p {
   font-size: 14px;
 }
+
+/* Reading history */
+
+.history h1 {
+  margin-bottom: 24px;
+}
+
+/* Filters */
+
+.history-filters {
+  display: flex;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-bottom: 28px;
+}
+
+.history-filters label {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex: 1;
+  min-width: 150px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.history-filters select,
+.history-filters input {
+  font-family: inherit;
+  font-size: 15px;
+  padding: 12px;
+  border: 1px solid #c5dfda;
+  border-radius: 10px;
+  background: white;
+  color: #183b3a;
+  min-height: 46px;
+}
+
+.history-filters select {
+  cursor: pointer;
+}
+
+.history-filters button {
+  min-height: 46px;
+}
+
+/* Reading history table */
+
+.history-table {
+  overflow-x: auto;
+}
+
+.history-table table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.history-table th {
+  padding: 16px;
+  background: #edf7f4;
+  color: #35645d;
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.history-table td {
+  padding: 16px;
+  border-bottom: 1px solid #e5efec;
+  white-space: nowrap;
+}
+
+.history-table tbody tr:hover {
+  background: #f7fcfa;
+}
+
+.history-table strong {
+  color: #087f70;
+}
+
+.history-table .reading-actions {
+  gap: 10px;
+}
+
+/* Pagination */
+
+.history-pages {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 24px;
+}
+
+.history-pages span {
+  font-size: 14px;
+  color: #526e6b;
+}
+
+.history-pages button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.history [role="alert"] {
+  color: #b42318;
+}
+
+/* Mobile responsiveness */
+
+@media (max-width: 650px) {
+  .history-filters {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .history-filters label {
+    min-width: 0;
+  }
+
+  .history-table th,
+  .history-table td {
+    padding: 12px;
+    font-size: 14px;
+  }
+
+  .history-pages {
+    justify-content: center;
+  }
+
+  .history-pages span {
+    width: 100%;
+    text-align: center;
+    order: -1;
+  }
+}
