@@ -1,33 +1,35 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import api from "./services/api";
+import AuthPage from "./pages/AuthPages.jsx";
 
-function App() {
-  const [status, setStatus] = useState("Connecting...");
+export default function App() {
+  const [user, setUser] = useState(null);
 
-  useEffect(() => {
-    async function checkBackend() {
-      try {
-        const response = await api.get("/health");
+  function login({ token, user }) {
+    api.defaults.headers.common.Authorization = `Bearer ${token}`;
 
-        if (response.data.status === "ok") {
-          setStatus("Backend connected successfully");
-        }
-      } catch (error) {
-        console.error(error);
-        setStatus("Backend connection failed");
-      }
-    }
+    setUser(user);
+  }
 
-    checkBackend();
-  }, []);
+  function logout() {
+    delete api.defaults.headers.common.Authorization;
+
+    setUser(null);
+  }
+
+  if (!user) {
+    return <AuthPage onLogin={login} />;
+  }
 
   return (
-    <div>
-      <h1>Sweety</h1>
-      <h2>Blood Glucose Tracker</h2>
-      <p>{status}</p>
-    </div>
+    <main className="card">
+      <h1>Welcome, {user.name}</h1>
+
+      <p>Signed in as {user.email}</p>
+
+      <button onClick={logout}>
+        Sign out
+      </button>
+    </main>
   );
 }
-
-export default App;
