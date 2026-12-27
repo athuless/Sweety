@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Droplet, Pencil, Trash2 } from "lucide-react";
+import { Pencil, Trash2 } from "lucide-react";
 
 import api from "../services/api.js";
 import StatCard from "../components/StatCard.jsx";
@@ -92,14 +92,7 @@ export default function Dashboard({ user, onLogout }) {
     <main className="dashboard">
       {/* Header */}
 
-      <header>
-        <strong className="logo">
-          <Droplet fill="currentColor" />
-          Sweety
-        </strong>
-
-        <button onClick={onLogout}>Sign out</button>
-      </header>
+      
 
       {/* Welcome section */}
 
