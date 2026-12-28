@@ -10,7 +10,7 @@ const pool = new Pool({
     database: process.env.PGDATABASE,
     user: process.env.PGUSER,
     password: process.env.PGPASSWORD,
-    ssl: {
+    ssl: process.env.PGHOST === "db" && process.env.LOCAL_COMPOSE === "true" ? false : {
         rejectUnauthorized: true,
         ca: readFileSync(new URL("./supabase.crt", import.meta.url))
     }

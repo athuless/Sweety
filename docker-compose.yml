@@ -1,0 +1,42 @@
+# Local development only. Use a separate root .env for Compose.
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: sweety
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}
+    volumes:
+      - sweety_data:/var/lib/postgresql/data
+      - ./database/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres", "-d", "sweety"]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+  api:
+    build: ./server
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      LOCAL_COMPOSE: "true"
+      PORT: "5000"
+      PGHOST: db
+      PGPORT: "5432"
+      PGDATABASE: sweety
+      PGUSER: postgres
+      PGPASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET}
+      DEMO_PASSWORD: ${DEMO_PASSWORD:?Set DEMO_PASSWORD}
+    ports:
+      - "127.0.0.1:5000:5000"
+  web:
+    build: ./client
+    depends_on:
+      - api
+    environment:
+      API_PROXY_TARGET: http://api:5000
+    ports:
+      - "127.0.0.1:5173:5173"
+volumes:
+  sweety_data:
