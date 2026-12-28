@@ -32,66 +32,52 @@ export default function Readings({ onLogout }) {
   const [revision, setRevision] = useState(0);
   const [action, setAction] = useState(null);
 
-  // Fetch reading history
+  const [total, setTotal] = useState(0);
+  const { from, to, slot } = filters;
+  const invalidRange = Boolean(from && to && from > to);
+  const pages = Math.max(1, Math.ceil(total / pageSize));
+
   useEffect(() => {
+    if (invalidRange) return;
     const controller = new AbortController();
     const { signal } = controller;
-
-    api
-      .get("/readings", { signal })
+    api.get("/readings", { signal, params: { ...filters, page, limit: pageSize } })
       .then(({ data }) => {
-        if (!signal.aborted) {
-          setRows(data.readings);
-        }
-      })
-      .catch((err) => {
         if (signal.aborted) return;
-
-        if (err.response?.status === 401) {
-          return onLogout();
+        // Deleting the last row of a page can move us back one page.
+        if (page > Math.max(1, data.totalPages)) {
+          setPage(Math.max(1, data.totalPages));
+          return;
         }
-
+        setRows(data.readings);
+        setTotal(data.total);
+      })
+      .catch(err => {
+        if (signal.aborted) return;
+        if (err.response?.status === 401) return onLogout();
         setError("Could not load reading history.");
       });
-
     return () => controller.abort();
-  }, [revision, onLogout]);
+  }, [filters, invalidRange, page, revision, onLogout]);
 
-  // Refresh after editing or deleting
   function refresh() {
     setAction(null);
     setRows(null);
     setError("");
-    setRevision((n) => n + 1);
+    setRevision(n => n + 1);
   }
 
-  // Update filters and reset pagination
+  function changePage(next) {
+    setRows(null);
+    setError("");
+    setPage(next);
+  }
+
   function applyFilters(next) {
+    if (next === filters && page === 1) return;
     setFilters(next);
-    setPage(1);
+    changePage(1);
   }
-
-  const { from, to, slot } = filters;
-
-  // Validate date range
-  const invalidRange = from && to && from > to;
-
-  // Filter readings
-  const matches = (rows ?? []).filter(
-    (r) =>
-      (!from || r.readingDate >= from) &&
-      (!to || r.readingDate <= to) &&
-      (!slot || r.timeSlot === slot)
-  );
-
-  // Pagination
-  const pages = Math.max(
-    1,
-    Math.ceil(matches.length / pageSize)
-  );
-
-  const current = Math.min(page, pages);
-  const start = (current - 1) * pageSize;
 
   const reading = action?.reading;
 
@@ -170,15 +156,15 @@ export default function Readings({ onLogout }) {
               Retry
             </button>
           </p>
-        ) : !rows ? (
+        ) : !rows && !invalidRange ? (
           <p role="status">Loading readings...</p>
         ) : invalidRange ? (
           <p role="alert">
             Choose an end date on or after the start date.
           </p>
-        ) : !matches.length ? (
+        ) : !rows.length ? (
           <p>
-            {rows.length
+            {from || to || slot
               ? "No readings match these filters."
               : "No readings yet."}
           </p>
@@ -198,9 +184,7 @@ export default function Readings({ onLogout }) {
                 </thead>
 
                 <tbody>
-                  {matches
-                    .slice(start, start + pageSize)
-                    .map((r) => (
+                  {rows.map((r) => (
                       <tr key={r.id}>
                         <td>{r.readingDate}</td>
 
@@ -253,19 +237,19 @@ export default function Readings({ onLogout }) {
 
             <div className="history-pages">
               <button
-                disabled={current === 1}
-                onClick={() => setPage(current - 1)}
+                disabled={page === 1}
+                onClick={() => changePage(page - 1)}
               >
                 Previous
               </button>
 
               <span aria-live="polite">
-                Page {current} of {pages} · {matches.length} readings
+                Page {page} of {pages} · {total} readings
               </span>
 
               <button
-                disabled={current === pages}
-                onClick={() => setPage(current + 1)}
+                disabled={page === pages}
+                onClick={() => changePage(page + 1)}
               >
                 Next
               </button>

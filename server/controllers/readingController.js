@@ -8,30 +8,55 @@ const slots = [
   "after_dinner"
 ];
 
-// Get all readings of the logged-in user
+function validDate(value) {
+  return typeof value === "string" &&
+    /^(?!0000)\d{4}-\d{2}-\d{2}$/.test(value) &&
+    !Number.isNaN(Date.parse(value)) &&
+    new Date(value).toISOString().slice(0, 10) === value;
+}
+
 export async function getReadings(req, res) {
+  const { page = "1", limit = "20", from = "", to = "", slot = "" } = req.query;
+  const positive = value => typeof value === "string" && /^[1-9]\d*$/.test(value);
+  // Four readings per day for up to 31 days in the chart.
+  if (!positive(page) || !positive(limit) || Number(page) > 1000000 || Number(limit) > 124) {
+    return res.status(400).json({ message: "Use page 1-1000000 and limit 1-124." });
+  }
+  if ((from !== "" && !validDate(from)) || (to !== "" && !validDate(to)) ||
+      (from && to && from > to) || (slot !== "" && !slots.includes(slot))) {
+    return res.status(400).json({ message: "Invalid date range or time slot." });
+  }
+
+  const size = Number(limit);
+  const offset = (Number(page) - 1) * size;
   try {
-    const result = await pool.query(
-      `SELECT id,
-              TO_CHAR(reading_date, 'YYYY-MM-DD') AS "readingDate",
-              time_slot AS "timeSlot",
-              glucose_mg_dl AS "glucoseMgDl"
-       FROM sweety.glucose_readings
-       WHERE user_id = $1
-       ORDER BY reading_date DESC, id DESC`,
-      [req.userId]
+    // Count and page share one snapshot, including when the page is empty.
+    const { rows } = await pool.query(
+      `WITH filtered AS NOT MATERIALIZED (
+         SELECT id, reading_date, time_slot, glucose_mg_dl
+         FROM sweety.glucose_readings
+         WHERE user_id = $1
+           AND ($2::date IS NULL OR reading_date >= $2)
+           AND ($3::date IS NULL OR reading_date <= $3)
+           AND ($4::text IS NULL OR time_slot = $4)
+       ), batch AS (
+         SELECT id, to_char(reading_date, 'YYYY-MM-DD') AS "readingDate",
+                time_slot AS "timeSlot", glucose_mg_dl AS "glucoseMgDl"
+         FROM filtered ORDER BY reading_date DESC, id DESC
+         LIMIT $5 OFFSET $6
+       )
+       SELECT (SELECT count(*)::int FROM filtered) AS total,
+              COALESCE(json_agg(batch ORDER BY "readingDate" DESC, id DESC), '[]') AS readings
+       FROM batch`,
+      [req.userId, from || null, to || null, slot || null, size, offset]
     );
-
+    const { total, readings } = rows[0];
     return res.status(200).json({
-      readings: result.rows
+      readings, total, page: Number(page), limit: size, totalPages: Math.ceil(total / size)
     });
-
   } catch (error) {
     console.error("Fetching readings failed", error.code);
-
-    return res.status(500).json({
-      message: "Could not load readings."
-    });
+    return res.status(500).json({ message: "Could not load readings." });
   }
 }
 

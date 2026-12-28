@@ -27,17 +27,9 @@ export default function GlucoseChart({ date, onLogout }) {
 
         const { data } = await api.get("/readings", {
           signal: controller.signal,
+          params: { from: date.slice(0, 7) + "-01", to: date, limit: 124 },
         });
-
-        // Get first day of selected month
-        const startDate = date.slice(0, 7) + "-01";
-
-        // Filter month-to-date readings
-        const readings = data.readings.filter(
-          (reading) =>
-            reading.readingDate >= startDate &&
-            reading.readingDate <= date
-        );
+        const readings = data.readings;
 
         // Group readings by date
         const grouped = {};
