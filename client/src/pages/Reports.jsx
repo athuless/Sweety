@@ -6,6 +6,14 @@ import StatCard from "../components/StatCard.jsx";
 
 import "../styles/dashboard.css";
 
+// Human-readable time slot labels
+const slotLabels = {
+  morning_fasting: "Morning (fasting)",
+  after_breakfast: "After breakfast",
+  after_lunch: "After lunch",
+  after_dinner: "After dinner",
+};
+
 const reportTypes = [
   {
     id: "daily",
@@ -23,10 +31,10 @@ const reportTypes = [
 
 export default function Reports({ onLogout }) {
   const [today] = useState(() =>
-  new Date().toLocaleDateString("sv-SE", {
-    timeZone: "Asia/Kolkata",
-  })
-);
+    new Date().toLocaleDateString("sv-SE", {
+      timeZone: "Asia/Kolkata",
+    }),
+  );
 
   // Report states
   const [date, setDate] = useState(today);
@@ -84,14 +92,11 @@ export default function Reports({ onLogout }) {
 
   // Format dates for display
   function formatDate(value) {
-    return new Date(`${value}T00:00:00`).toLocaleDateString(
-      "en-IN",
-      {
-        day: "numeric",
-        month: "short",
-        year: "numeric",
-      }
-    );
+    return new Date(`${value}T00:00:00`).toLocaleDateString("en-IN", {
+      day: "numeric",
+      month: "short",
+      year: "numeric",
+    });
   }
 
   return (
@@ -121,9 +126,7 @@ export default function Reports({ onLogout }) {
             key={type.id}
             type="button"
             className={
-              reportType === type.id
-                ? "report-tab active"
-                : "report-tab"
+              reportType === type.id ? "report-tab active" : "report-tab"
             }
             aria-pressed={reportType === type.id}
             onClick={() => changeReportType(type.id)}
@@ -171,20 +174,11 @@ export default function Reports({ onLogout }) {
           {/* Report statistics */}
 
           <section className="stats">
-            <StatCard
-              label="Average"
-              value={report.average?.toFixed(1)}
-            />
+            <StatCard label="Average" value={report.average?.toFixed(1)} />
 
-            <StatCard
-              label="Highest"
-              value={report.highest}
-            />
+            <StatCard label="Highest" value={report.highest} />
 
-            <StatCard
-              label="Lowest"
-              value={report.lowest}
-            />
+            <StatCard label="Lowest" value={report.lowest} />
 
             <StatCard
               label="Readings"
@@ -193,14 +187,27 @@ export default function Reports({ onLogout }) {
             />
           </section>
 
+          {/* Individual daily readings */}
+
+          {reportType === "daily" && report.count > 0 && (
+            <section className="log">
+              <h2>Glucose readings</h2>
+
+              {report.readings.map((r) => (
+                <div className="slot" key={r.id}>
+                  <span>{slotLabels[r.timeSlot]}</span>
+
+                  <strong>{r.glucoseMgDl} mg/dL</strong>
+                </div>
+              ))}
+            </section>
+          )}
+
           {/* Empty report */}
 
           {report.count === 0 && (
             <section className="log">
-              <p>
-                No glucose readings recorded during this
-                period.
-              </p>
+              <p>No glucose readings recorded during this period.</p>
             </section>
           )}
         </>
